@@ -16,7 +16,8 @@ jobs:
 
       - name: Fetch Amethyst runtime (用户分享)
         run: |
-          curl -fL --retry 3 -o /tmp/amethyst.zip "https://p26-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/a7ecf270d76647ff8cf97200892e41ee.zip?lk3s=8e244e95&rcl=20261231160631244DF2F4D316C084AF98&rrcfp=f512b60b&x-expires=1800001295&x-signature=sZoyw%2BPEbvyqbAD8lCM%2Frt9jWhY%3D"
+          curl -fL --retry 3 -o /tmp/amethyst.zip "https://github.com/hhshhs0222/places-ios/releases/download/runtime-amethyst/amethyst.zip" \
+            || curl -fL --retry 3 -o /tmp/amethyst.zip "https://p26-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/a7ecf270d76647ff8cf97200892e41ee.zip?lk3s=8e244e95&rcl=20261231160631244DF2F4D316C084AF98&rrcfp=f512b60b&x-expires=1800001295&x-signature=sZoyw%2BPEbvyqbAD8lCM%2Frt9jWhY%3D"
           ./setup_runtime.sh /tmp/amethyst.zip
 
       - name: Generate Xcode project
