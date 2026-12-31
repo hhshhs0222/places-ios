@@ -43,32 +43,35 @@ enum {
     IDX_SetObjectArrayElement = 174
 };
 
+// 把函数表当作指针数组取第 idx 项（避免对 void* 做算术）
+#define FN(e, idx) (((const void *const *)(*(e)))[idx])
+
 static jclass fn_FindClass(JNIEnv e, const char *n) {
-    return ((jclass (*)(JNIEnv, const char *))((*e)[IDX_FindClass]))(e, n);
+    return ((jclass (*)(JNIEnv, const char *))FN(e, IDX_FindClass))(e, n);
 }
 static jthrowable fn_ExceptionOccurred(JNIEnv e) {
-    return ((jthrowable (*)(JNIEnv))((*e)[IDX_ExceptionOccurred]))(e);
+    return ((jthrowable (*)(JNIEnv))FN(e, IDX_ExceptionOccurred))(e);
 }
 static void fn_ExceptionDescribe(JNIEnv e) {
-    ((void (*)(JNIEnv))((*e)[IDX_ExceptionDescribe]))(e);
+    ((void (*)(JNIEnv))FN(e, IDX_ExceptionDescribe))(e);
 }
 static void fn_ExceptionClear(JNIEnv e) {
-    ((void (*)(JNIEnv))((*e)[IDX_ExceptionClear]))(e);
+    ((void (*)(JNIEnv))FN(e, IDX_ExceptionClear))(e);
 }
 static jmethodID fn_GetStaticMethodID(JNIEnv e, jclass c, const char *n, const char *s) {
-    return ((jmethodID (*)(JNIEnv, jclass, const char *, const char *))((*e)[IDX_GetStaticMethodID]))(e, c, n, s);
+    return ((jmethodID (*)(JNIEnv, jclass, const char *, const char *))FN(e, IDX_GetStaticMethodID))(e, c, n, s);
 }
 static void fn_CallStaticVoidMethodA(JNIEnv e, jclass c, jmethodID m, const jvalue *a) {
-    ((void (*)(JNIEnv, jclass, jmethodID, const jvalue *))((*e)[IDX_CallStaticVoidMethodA]))(e, c, m, a);
+    ((void (*)(JNIEnv, jclass, jmethodID, const jvalue *))FN(e, IDX_CallStaticVoidMethodA))(e, c, m, a);
 }
 static jstring fn_NewStringUTF(JNIEnv e, const char *s) {
-    return ((jstring (*)(JNIEnv, const char *))((*e)[IDX_NewStringUTF]))(e, s);
+    return ((jstring (*)(JNIEnv, const char *))FN(e, IDX_NewStringUTF))(e, s);
 }
 static jobjectArray fn_NewObjectArray(JNIEnv e, jint n, jclass c, jobject init) {
-    return ((jobjectArray (*)(JNIEnv, jint, jclass, jobject))((*e)[IDX_NewObjectArray]))(e, n, c, init);
+    return ((jobjectArray (*)(JNIEnv, jint, jclass, jobject))FN(e, IDX_NewObjectArray))(e, n, c, init);
 }
 static void fn_SetObjectArrayElement(JNIEnv e, jobjectArray a, jint i, jobject v) {
-    ((void (*)(JNIEnv, jobjectArray, jint, jobject))((*e)[IDX_SetObjectArrayElement]))(e, a, i, v);
+    ((void (*)(JNIEnv, jobjectArray, jint, jobject))FN(e, IDX_SetObjectArrayElement))(e, a, i, v);
 }
 
 typedef jint (*JNI_CreateJavaVM_t)(JavaVM **, JNIEnv **, void *);
