@@ -1,0 +1,56 @@
+name: build-ios
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Fetch Amethyst runtime (用户分享)
+        run: |
+          curl -fL --retry 3 -o /tmp/amethyst.zip "https://p26-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/a7ecf270d76647ff8cf97200892e41ee.zip?lk3s=8e244e95&rcl=20261231160631244DF2F4D316C084AF98&rrcfp=f512b60b&x-expires=1800001295&x-signature=sZoyw%2BPEbvyqbAD8lCM%2Frt9jWhY%3D"
+          ./setup_runtime.sh /tmp/amethyst.zip
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project places.xcodeproj -scheme places \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP=$(find build/Build/Products -name '*.app' -type d | head -1)
+          echo "APP=$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry places-ios-unsigned.ipa Payload
+          ls -lh places-ios-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: places-ios-unsigned
+          path: places-ios-unsigned.ipa
+
+      - name: Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" places-ios-unsigned.ipa \
+            --title "places iOS ${{ github.ref_name }}" \
+            --notes "未签名 IPA：用巨魔 TrollStore / 侧载安装，开启 JIT 后实机运行。原生 JVM 桥接需实机调试（见 README）。"
